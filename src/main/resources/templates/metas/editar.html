@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8"/>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+    <title>Editar Meta de Ahorro</title>
+    <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@600;700&family=Jost:wght@300;400;500;600;800&display=swap" rel="stylesheet"/>
+    <style>
+        :root{--bg:#0a0910;--surface:#151221;--card:#1d192e;--border:#2f2a4a;--purple:#8e44ad;--purple-glow:rgba(142,68,173,.3);--green:#2ecc71;--green-glow:rgba(46,204,113,.2);--text:#f0f0f5;--text2:#a09abc;--red:#e74c3c;--sans:'Jost',sans-serif;--serif:'Cormorant Garamond',serif;}
+        *{box-sizing:border-box;margin:0;padding:0;}
+        body{background:var(--bg);color:var(--text);font-family:var(--sans);min-height:100vh;}
+        nav{border-bottom:1px solid var(--border);background:rgba(10,9,16,.95);backdrop-filter:blur(20px);padding:0 40px;display:flex;align-items:center;height:68px;gap:20px;position:sticky;top:0;z-index:100;}
+        .brand{font-family:var(--serif);font-size:1.7rem;font-weight:700;color:var(--green);text-decoration:none;}
+        .brand span{color:var(--purple);font-weight:300;}
+        .nav-links{display:flex;gap:8px;margin-left:auto;}
+        .nav-link{text-decoration:none;color:var(--text2);padding:8px 16px;border-radius:8px;font-size:.85rem;font-weight:500;border:1px solid transparent;transition:.2s;}
+        .nav-link:hover{background:var(--card);border-color:var(--border);color:var(--text);}
+        .container{max-width:700px;margin:0 auto;padding:40px;}
+        .page-title{font-family:var(--serif);font-size:2.2rem;margin-bottom:8px;}
+        .page-title em{color:var(--yellow, #f39c12);font-style:normal;}
+        .page-sub{color:var(--text2);margin-bottom:32px;font-size:.9rem;}
+        .form-card{background:var(--card);border:1px solid var(--border);border-radius:20px;padding:36px;}
+        .form-grid{display:grid;grid-template-columns:1fr 1fr;gap:20px;}
+        .form-grid .full{grid-column:1/-1;}
+        .field{display:flex;flex-direction:column;gap:6px;}
+        .field label{font-size:.72rem;text-transform:uppercase;color:var(--text2);letter-spacing:1px;font-weight:600;}
+        .field input,.field select,.field textarea{background:var(--bg);border:1px solid var(--border);border-radius:10px;padding:12px 14px;color:var(--text);font-family:var(--sans);font-size:.9rem;outline:none;transition:.3s;}
+        .field input:focus,.field select:focus,.field textarea:focus{border-color:var(--purple);box-shadow:0 0 12px var(--purple-glow);}
+        .field textarea{resize:vertical;min-height:80px;}
+        .field .error-msg{color:var(--red);font-size:.75rem;margin-top:2px;}
+        .field input.error,.field select.error{border-color:var(--red);}
+        .form-actions{display:flex;gap:12px;margin-top:28px;justify-content:flex-end;}
+        .btn{display:inline-flex;align-items:center;gap:8px;padding:12px 24px;border-radius:10px;font-size:.9rem;font-weight:700;cursor:pointer;border:none;text-decoration:none;transition:.2s;text-transform:uppercase;letter-spacing:.5px;}
+        .btn-warning{background:#f39c12;color:#000;}
+        .btn-warning:hover{filter:brightness(1.1);transform:translateY(-1px);}
+        .btn-secondary{background:transparent;border:1px solid var(--border);color:var(--text2);}
+        .btn-secondary:hover{border-color:var(--text2);color:var(--text);}
+        .section-label{font-size:.75rem;text-transform:uppercase;color:var(--purple);letter-spacing:2px;font-weight:700;margin:24px 0 12px;border-bottom:1px solid var(--border);padding-bottom:8px;}
+        .info-tag{display:inline-block;background:rgba(46,204,113,.1);border:1px solid rgba(46,204,113,.3);color:var(--green);padding:4px 10px;border-radius:8px;font-size:.75rem;margin-bottom:20px;}
+    </style>
+</head>
+<body>
+<nav>
+    <a href="/metas" class="brand">SENA<span>AHORRO</span></a>
+    <div class="nav-links">
+        <a href="/metas" class="nav-link">📊 Metas</a>
+        <a href="/categorias" class="nav-link">🏷️ Categorías</a>
+        <a href="/registro" class="nav-link">👤 Usuarios</a>
+    </div>
+</nav>
+
+<div class="container">
+    <h1 class="page-title">Editar <em>Meta de Ahorro</em></h1>
+    <p class="page-sub">Modifica los datos de la meta seleccionada</p>
+
+    <div class="info-tag">
+        💰 Ahorrado: $<span th:text="${#numbers.formatDecimal(meta.montoAhorrado ?: 0, 1, 'COMMA', 0, 'POINT')}">0</span>
+        &nbsp;|&nbsp; Estado: <span th:text="${meta.estado}">ACTIVA</span>
+    </div>
+
+    <div class="form-card">
+        <form th:action="@{/metas/actualizar/{id}(id=${meta.id})}" th:object="${meta}" method="post">
+
+            <div class="section-label">Información principal</div>
+            <div class="form-grid">
+                <div class="field full">
+                    <label>Nombre de la meta *</label>
+                    <input type="text" th:field="*{nombre}"
+                           th:classappend="${#fields.hasErrors('nombre')} ? 'error'"
+                           placeholder="Nombre de la meta"/>
+                    <span class="error-msg" th:if="${#fields.hasErrors('nombre')}" th:errors="*{nombre}"></span>
+                </div>
+                <div class="field full">
+                    <label>Descripción</label>
+                    <textarea th:field="*{descripcion}" placeholder="Descripción de la meta (opcional)"></textarea>
+                </div>
+                <div class="field">
+                    <label>Monto objetivo * ($)</label>
+                    <input type="number" step="0.01" min="1" th:field="*{montoObjetivo}"
+                           th:classappend="${#fields.hasErrors('montoObjetivo')} ? 'error'"
+                           placeholder="Monto objetivo"/>
+                    <span class="error-msg" th:if="${#fields.hasErrors('montoObjetivo')}" th:errors="*{montoObjetivo}"></span>
+                </div>
+                <div class="field">
+                    <label>Fecha límite</label>
+                    <input type="date" th:field="*{fechaFin}"/>
+                </div>
+                <div class="field">
+                    <label>Estado</label>
+                    <select th:field="*{estado}">
+                        <option value="ACTIVA">ACTIVA</option>
+                        <option value="COMPLETADA">COMPLETADA</option>
+                        <option value="CANCELADA">CANCELADA</option>
+                    </select>
+                </div>
+            </div>
+
+            <div class="section-label">Clasificación</div>
+            <div class="form-grid">
+                <div class="field">
+                    <label>Usuario</label>
+                    <select name="usuarioId">
+                        <option value="">— Sin cambiar —</option>
+                        <option th:each="u : ${usuarios}"
+                                th:value="${u.id}"
+                                th:selected="${meta.usuario != null and meta.usuario.id == u.id}"
+                                th:text="${u.primerNombre + ' ' + u.primerApellido + ' (' + u.documento + ')'}">
+                        </option>
+                    </select>
+                </div>
+                <div class="field">
+                    <label>Categoría</label>
+                    <select name="categoriaId">
+                        <option value="">— Sin cambiar —</option>
+                        <option th:each="c : ${categorias}"
+                                th:value="${c.id}"
+                                th:selected="${meta.categoria != null and meta.categoria.id == c.id}"
+                                th:text="${c.nombre}">
+                        </option>
+                    </select>
+                </div>
+            </div>
+
+            <div class="form-actions">
+                <a href="/metas" class="btn btn-secondary">Cancelar</a>
+                <button type="submit" class="btn btn-warning">✏️ Actualizar Meta</button>
+            </div>
+        </form>
+    </div>
+</div>
+</body>
+</html>

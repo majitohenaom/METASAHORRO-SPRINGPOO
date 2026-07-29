@@ -1,0 +1,170 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8"/>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+    <title th:text="'Abonos — ' + ${meta.nombre}">Abonos</title>
+    <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@600;700&family=Jost:wght@300;400;500;600;800&display=swap" rel="stylesheet"/>
+    <style>
+        :root{--bg:#0a0910;--surface:#151221;--card:#1d192e;--border:#2f2a4a;--purple:#8e44ad;--purple-glow:rgba(142,68,173,.3);--green:#2ecc71;--green-glow:rgba(46,204,113,.2);--text:#f0f0f5;--text2:#a09abc;--red:#e74c3c;--sans:'Jost',sans-serif;--serif:'Cormorant Garamond',serif;}
+        *{box-sizing:border-box;margin:0;padding:0;}
+        body{background:var(--bg);color:var(--text);font-family:var(--sans);min-height:100vh;}
+        nav{border-bottom:1px solid var(--border);background:rgba(10,9,16,.95);backdrop-filter:blur(20px);padding:0 40px;display:flex;align-items:center;height:68px;gap:20px;position:sticky;top:0;z-index:100;}
+        .brand{font-family:var(--serif);font-size:1.7rem;font-weight:700;color:var(--green);text-decoration:none;}
+        .brand span{color:var(--purple);font-weight:300;}
+        .nav-links{display:flex;gap:8px;margin-left:auto;}
+        .nav-link{text-decoration:none;color:var(--text2);padding:8px 16px;border-radius:8px;font-size:.85rem;font-weight:500;border:1px solid transparent;transition:.2s;}
+        .nav-link:hover{background:var(--card);border-color:var(--border);color:var(--text);}
+        .container{max-width:1000px;margin:0 auto;padding:40px;}
+        .meta-header{background:var(--card);border:1px solid var(--border);border-radius:20px;padding:28px;margin-bottom:32px;}
+        .meta-name{font-family:var(--serif);font-size:2rem;color:var(--green);margin-bottom:6px;}
+        .meta-desc{color:var(--text2);font-size:.9rem;margin-bottom:20px;}
+        .meta-stats{display:flex;gap:16px;flex-wrap:wrap;}
+        .stat{text-align:center;background:var(--bg);border:1px solid var(--border);border-radius:12px;padding:14px 22px;}
+        .stat-num{font-family:var(--serif);font-size:1.6rem;font-weight:700;}
+        .stat-lbl{font-size:.7rem;color:var(--text2);text-transform:uppercase;letter-spacing:1px;margin-top:3px;}
+        .progress-wrap{margin-top:20px;}
+        .progress-label{display:flex;justify-content:space-between;font-size:.8rem;color:var(--text2);margin-bottom:8px;}
+        .progress-bar{height:10px;background:var(--border);border-radius:5px;overflow:hidden;}
+        .progress-fill{height:100%;background:var(--green);border-radius:5px;transition:.5s;}
+        .progress-fill.completada{background:var(--purple);}
+        .badge{display:inline-block;padding:3px 10px;border-radius:20px;font-size:.7rem;font-weight:700;text-transform:uppercase;margin-left:12px;}
+        .badge-activa{background:rgba(46,204,113,.15);color:var(--green);}
+        .badge-completada{background:rgba(142,68,173,.15);color:var(--purple);}
+        .layout{display:grid;grid-template-columns:1fr 320px;gap:28px;}
+        .form-card{background:var(--card);border:1px solid var(--border);border-radius:16px;padding:24px;position:sticky;top:90px;}
+        .form-card h3{font-family:var(--serif);font-size:1.3rem;color:var(--green);margin-bottom:18px;border-bottom:1px solid var(--border);padding-bottom:10px;}
+        .field{display:flex;flex-direction:column;gap:6px;margin-bottom:14px;}
+        .field label{font-size:.7rem;text-transform:uppercase;color:var(--text2);letter-spacing:1px;font-weight:600;}
+        .field input{background:var(--bg);border:1px solid var(--border);border-radius:10px;padding:12px 14px;color:var(--text);font-family:var(--sans);font-size:.9rem;outline:none;transition:.3s;}
+        .field input:focus{border-color:var(--green);box-shadow:0 0 12px var(--green-glow);}
+        .btn{display:inline-flex;align-items:center;gap:8px;padding:12px 22px;border-radius:10px;font-size:.88rem;font-weight:700;cursor:pointer;border:none;text-decoration:none;transition:.2s;text-transform:uppercase;letter-spacing:.5px;width:100%;justify-content:center;}
+        .btn-primary{background:var(--green);color:#000;}
+        .btn-primary:hover{filter:brightness(1.1);}
+        .btn-back{background:transparent;border:1px solid var(--border);color:var(--text2);width:auto;padding:8px 16px;font-size:.8rem;}
+        .btn-back:hover{border-color:var(--text2);color:var(--text);}
+        .table-card{background:var(--card);border:1px solid var(--border);border-radius:16px;overflow:hidden;}
+        .table-head{display:flex;align-items:center;justify-content:space-between;padding:16px 20px;border-bottom:1px solid var(--border);}
+        .table-head h3{font-family:var(--serif);font-size:1.2rem;color:var(--green);}
+        table{width:100%;border-collapse:collapse;}
+        th{padding:12px 16px;text-align:left;font-size:.72rem;text-transform:uppercase;color:var(--purple);letter-spacing:1px;background:rgba(142,68,173,.08);}
+        td{padding:12px 16px;border-top:1px solid var(--border);font-size:.87rem;color:var(--text2);}
+        td.valor{color:var(--green);font-weight:700;}
+        tbody tr:hover{background:rgba(255,255,255,.02);}
+        .empty-row td{text-align:center;padding:40px;color:var(--text2);}
+        .alert{padding:12px 18px;border-radius:10px;margin-bottom:20px;font-size:.9rem;}
+        .alert-success{background:rgba(46,204,113,.1);border:1px solid rgba(46,204,113,.3);color:var(--green);}
+        .alert-error{background:rgba(231,76,60,.1);border:1px solid rgba(231,76,60,.3);color:var(--red);}
+        .disabled-note{color:var(--text2);font-size:.85rem;text-align:center;padding:16px;background:rgba(142,68,173,.06);border:1px solid var(--border);border-radius:10px;}
+    </style>
+</head>
+<body>
+<nav>
+    <a href="/metas" class="brand">SENA<span>AHORRO</span></a>
+    <div class="nav-links">
+        <a href="/metas" class="nav-link">📊 Metas</a>
+        <a href="/categorias" class="nav-link">🏷️ Categorías</a>
+        <a href="/registro" class="nav-link">👤 Usuarios</a>
+    </div>
+</nav>
+
+<div class="container">
+    <div style="margin-bottom:20px;">
+        <a href="/metas" class="btn btn-back">← Volver a Metas</a>
+    </div>
+
+    <div th:if="${exito}" class="alert alert-success" th:text="${exito}"></div>
+    <div th:if="${error}" class="alert alert-error" th:text="${error}"></div>
+
+    <!-- Header de la meta -->
+    <div class="meta-header">
+        <div style="display:flex;align-items:center;">
+            <div class="meta-name" th:text="${meta.nombre}">Meta</div>
+            <span class="badge"
+                  th:classappend="${meta.estado == 'COMPLETADA'} ? 'badge-completada' : 'badge-activa'"
+                  th:text="${meta.estado}">ACTIVA</span>
+        </div>
+        <div class="meta-desc" th:text="${meta.descripcion}"></div>
+        <div class="meta-stats">
+            <div class="stat">
+                <div class="stat-num" style="color:var(--text)" th:text="${'$' + #numbers.formatDecimal(meta.montoObjetivo, 1, 'COMMA', 0, 'POINT')}">$0</div>
+                <div class="stat-lbl">Objetivo</div>
+            </div>
+            <div class="stat">
+                <div class="stat-num" style="color:var(--green)" th:text="${'$' + #numbers.formatDecimal(totalAbonado, 1, 'COMMA', 0, 'POINT')}">$0</div>
+                <div class="stat-lbl">Total ahorrado</div>
+            </div>
+            <div class="stat">
+                <div class="stat-num" style="color:var(--purple)" th:text="${'$' + #numbers.formatDecimal(meta.montoObjetivo - totalAbonado, 1, 'COMMA', 0, 'POINT')}">$0</div>
+                <div class="stat-lbl">Restante</div>
+            </div>
+            <div class="stat">
+                <div class="stat-num" style="color:var(--yellow, #f39c12)" th:text="${progreso + '%'}">0%</div>
+                <div class="stat-lbl">Progreso</div>
+            </div>
+        </div>
+        <div class="progress-wrap">
+            <div class="progress-label">
+                <span>Progreso</span>
+                <span th:text="${progreso + '%'}">0%</span>
+            </div>
+            <div class="progress-bar">
+                <div class="progress-fill"
+                     th:classappend="${meta.estado == 'COMPLETADA'} ? 'completada'"
+                     th:style="'width:' + ${progreso} + '%'"></div>
+            </div>
+        </div>
+    </div>
+
+    <div class="layout">
+        <!-- Tabla de abonos -->
+        <div>
+            <div class="table-card">
+                <div class="table-head">
+                    <h3>Historial de Abonos</h3>
+                    <span style="font-size:.8rem;color:var(--text2)" th:text="${#lists.size(abonos) + ' registros'}">0 registros</span>
+                </div>
+                <table>
+                    <thead>
+                        <tr>
+                            <th>#</th>
+                            <th>Fecha</th>
+                            <th>Valor</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr th:if="${#lists.isEmpty(abonos)}" class="empty-row">
+                            <td colspan="3">No hay abonos registrados aún</td>
+                        </tr>
+                        <tr th:each="abono, iter : ${abonos}">
+                            <td th:text="${iter.count}">1</td>
+                            <td th:text="${abono.fecha}">2024-01-01</td>
+                            <td class="valor" th:text="${'$' + #numbers.formatDecimal(abono.valor, 1, 'COMMA', 0, 'POINT')}">$0</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- Formulario de abono -->
+        <div>
+            <div class="form-card">
+                <h3>💰 Registrar Abono</h3>
+                <div th:if="${meta.estado == 'COMPLETADA'}" class="disabled-note">
+                    🎉 ¡Meta completada! No se pueden registrar más abonos.
+                </div>
+                <form th:if="${meta.estado != 'COMPLETADA'}"
+                      th:action="@{/metas/{id}/abonos/registrar(id=${meta.id})}" method="post">
+                    <div class="field">
+                        <label>Valor del abono ($) *</label>
+                        <input type="number" name="valor" step="0.01" min="1" required
+                               placeholder="Ej. 150000"/>
+                    </div>
+                    <button type="submit" class="btn btn-primary">Registrar Abono</button>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+</body>
+</html>

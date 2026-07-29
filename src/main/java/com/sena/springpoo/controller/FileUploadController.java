@@ -1,8 +1,6 @@
 package com.sena.springpoo.controller; // Define el paquete del controlador; esta clase pertenece a la capa controller encargada de recibir peticiones HTTP.
 
-import com.sena.springpoo.models.Producto; // Importa el modelo Producto, usado para representar en memoria una fila de la tabla productos.
 import com.sena.springpoo.models.Usuario; // Importa el modelo Usuario, usado para representar en memoria una fila de la tabla usuarios.
-import com.sena.springpoo.repository.ProductoRepository; // Importa el repositorio que ejecuta operaciones SQL sobre la tabla productos usando JdbcTemplate.
 import com.sena.springpoo.repository.UsuarioRepository; // Importa el repositorio que ejecuta operaciones SQL sobre la tabla productos usando JdbcTemplate.
 import org.apache.logging.log4j.LogManager; // Importa LogManager para crear el logger de esta clase.
 import org.apache.logging.log4j.Logger; // Importa Logger para registrar información, advertencias y errores en los logs del sistema.
@@ -51,102 +49,12 @@ public class FileUploadController { // Declara la clase pública que Spring dete
 
     private static final Logger log = LogManager.getLogger(FileUploadController.class); // Crea el logger de esta clase para registrar eventos del proceso de carga.
 
-    @Autowired // Spring inyecta automáticamente el repositorio de productos.
-    private ProductoRepository productoRepository; // Variable que permite guardar productos en la tabla productos.
-
     @Autowired // Spring inyecta automáticamente el repositorio de usuarios.
     private UsuarioRepository usuarioRepository; // Variable que permite buscar, insertar o actualizar usuarios en la tabla usuarios.
 
     @Autowired // Spring inyecta automáticamente el codificador definido en SecurityConfig.
     private PasswordEncoder passwordEncoder; // Variable usada para cifrar contraseñas de usuarios con BCrypt.
 
-    // ──────────────────────────────────────────────────────────────
-    //  POST /upload/productos
-    //  Recibe un archivo CSV y guarda cada fila como un Producto
-    // ──────────────────────────────────────────────────────────────
-
-    /**
-     * Endpoint para cargar productos desde un archivo CSV.
-     *
-     * @param archivo Archivo CSV con columnas: nombre, precio, categoria
-     * @return Resumen de registros insertados y filas con error
-     */
-    @PostMapping("/productos") // Mapea peticiones POST a /upload/productos.
-    public ResponseEntity<Map<String, Object>> cargarProductos( // Método REST que retorna un ResponseEntity con un Map convertido a JSON.
-                                                                @RequestParam("archivo") MultipartFile archivo) { // Recibe el archivo enviado en el campo multipart llamado archivo.
-
-        log.info("Iniciando carga de productos desde archivo: {}", archivo.getOriginalFilename()); // Registra el nombre original del archivo recibido.
-
-        ResponseEntity<Map<String, Object>> validacion = validarArchivo(archivo); // Valida si el archivo existe, no está vacío y tiene extensión .csv o .txt.
-        if (validacion != null) return validacion; // Si la validación falla, retorna inmediatamente el error 400.
-
-        List<Producto> insertados = new ArrayList<>(); // Lista en memoria donde se guardan los productos insertados correctamente.
-        List<String> errores = new ArrayList<>(); // Lista en memoria donde se guardan mensajes de error por fila.
-        int filaActual = 0; // Contador de filas; permite indicar en qué línea del archivo ocurrió un error.
-
-        try (BufferedReader reader = new BufferedReader( // Abre un lector de texto que se cerrará automáticamente al terminar.
-                new InputStreamReader(archivo.getInputStream(), StandardCharsets.UTF_8))) { // Convierte el archivo subido a texto usando UTF-8.
-
-            String linea; // Variable que almacenará temporalmente cada línea leída del archivo.
-            boolean esPrimeraFila = true; // Controla si la línea actual es el encabezado del CSV.
-
-            while ((linea = reader.readLine()) != null) { // Lee el archivo línea por línea hasta llegar al final.
-
-                filaActual++; // Incrementa el número de fila procesada.
-
-                // Saltar encabezado
-                if (esPrimeraFila) { // Verifica si se está leyendo la primera fila.
-                    esPrimeraFila = false; // Marca que ya se procesó la primera fila.
-                    log.debug("Encabezado ignorado: {}", linea); // Registra el encabezado ignorado.
-                    continue; // Salta al siguiente ciclo sin procesar esta fila como producto.
-                }
-
-                // Saltar líneas vacías
-                if (linea.isBlank()) continue; // Si la línea está vacía, la ignora y continúa con la siguiente.
-
-                String[] columnas = linea.split(",", -1); // Divide la línea por comas; -1 conserva columnas vacías
-
-                // Validar cantidad de columnas
-                if (columnas.length < 3) { // Valida que existan al menos tres columnas: nombre, precio y categoria.
-                    String msg = "Fila " + filaActual + ": se esperaban 3 columnas (nombre,precio,categoria), se encontraron " + columnas.length; // Construye mensaje de error específico.
-                    errores.add(msg); // Agrega el error a la lista de errores.
-                    log.warn(msg); // Registra la advertencia en logs.
-                    continue; // Omite esta fila y sigue con la siguiente.
-                }
-
-                try { // Intenta convertir la fila en un Producto y guardarlo.
-                    String nombre = columnas[0].trim(); // Obtiene el nombre desde la primera columna y elimina espacios alrededor.
-                    Double precio = Double.parseDouble(columnas[1].trim()); // Convierte la segunda columna a Double; puede lanzar NumberFormatException.
-                    String categoria = columnas[2].trim(); // Obtiene la categoría desde la tercera columna.
-
-                    // Validar campo nombre
-                    if (nombre.isEmpty()) { // Valida que el nombre no esté vacío.
-                        errores.add("Fila " + filaActual + ": el campo 'nombre' está vacío"); // Guarda error si falta nombre.
-                        continue; // No guarda esta fila y pasa a la siguiente.
-                    }
-
-                    Producto p = new Producto(nombre, precio, categoria); // Crea un objeto Producto en memoria con los datos leídos.
-                    productoRepository.save(p); // Guarda el producto en MySQL; ejecuta INSERT INTO productos y asigna ID generado.
-                    insertados.add(p); // Agrega el producto a la lista de insertados.
-                    log.debug("Producto guardado: {} | {} | {}", nombre, precio, categoria); // Registra detalle del producto guardado.
-
-                } catch (NumberFormatException e) { // Captura error cuando el precio no puede convertirse a número.
-                    String msg = "Fila " + filaActual + ": 'precio' no es un número válido -> '" + columnas[1].trim() + "'"; // Construye mensaje específico para precio inválido.
-                    errores.add(msg); // Agrega el error a la lista.
-                    log.warn(msg); // Registra la advertencia.
-
-                }
-            }
-
-        } catch (Exception e) { // Captura errores al leer el archivo o acceder a su contenido.
-            log.error("Error leyendo el archivo de productos: {}", e.getMessage(), e); // Registra el error con traza completa.
-            return respuestaError(HttpStatus.INTERNAL_SERVER_ERROR, // Retorna estado HTTP 500.
-                    "Error procesando el archivo", e.getMessage()); // Devuelve mensaje JSON con detalle técnico.
-        }
-
-        log.info("Carga de productos finalizada. Insertados: {}, Errores: {}", insertados.size(), errores.size()); // Registra resumen final.
-        return respuestaExito(insertados.size(), errores, "productos"); // Retorna JSON con resumen de productos cargados.
-    }
 
     // ──────────────────────────────────────────────────────────────
     //  POST /upload/usuarios

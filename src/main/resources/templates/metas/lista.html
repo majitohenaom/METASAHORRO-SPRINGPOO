@@ -1,0 +1,160 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8"/>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+    <title>Metas de Ahorro — Dashboard</title>
+    <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@600;700&family=Jost:wght@300;400;500;600;800&display=swap" rel="stylesheet"/>
+    <style>
+        :root{--bg:#0a0910;--surface:#151221;--card:#1d192e;--border:#2f2a4a;--purple:#8e44ad;--purple-glow:rgba(142,68,173,.3);--green:#2ecc71;--green-glow:rgba(46,204,113,.2);--text:#f0f0f5;--text2:#a09abc;--red:#e74c3c;--yellow:#f39c12;--sans:'Jost',sans-serif;--serif:'Cormorant Garamond',serif;}
+        *{box-sizing:border-box;margin:0;padding:0;}
+        body{background:var(--bg);color:var(--text);font-family:var(--sans);min-height:100vh;}
+        nav{border-bottom:1px solid var(--border);background:rgba(10,9,16,.95);backdrop-filter:blur(20px);padding:0 40px;display:flex;align-items:center;height:68px;gap:20px;position:sticky;top:0;z-index:100;}
+        .brand{font-family:var(--serif);font-size:1.7rem;font-weight:700;color:var(--green);text-decoration:none;}
+        .brand span{color:var(--purple);font-weight:300;}
+        .nav-links{display:flex;gap:8px;margin-left:auto;}
+        .nav-link{text-decoration:none;color:var(--text2);padding:8px 16px;border-radius:8px;font-size:.85rem;font-weight:500;border:1px solid transparent;transition:.2s;}
+        .nav-link:hover,.nav-link.active{background:var(--card);border-color:var(--border);color:var(--text);}
+        .nav-link.primary{background:var(--green);color:#000;font-weight:700;border-color:var(--green);}
+        .nav-link.primary:hover{filter:brightness(1.1);}
+        .hero{background:linear-gradient(135deg,#0a0910 0%,#151221 100%);padding:40px;border-bottom:1px solid var(--border);}
+        .hero h1{font-family:var(--serif);font-size:2.8rem;margin-bottom:8px;}
+        .hero h1 em{color:var(--green);font-style:normal;}
+        .hero p{color:var(--text2);font-size:.95rem;}
+        .stats{display:flex;gap:16px;margin-top:24px;flex-wrap:wrap;}
+        .stat{background:var(--card);border:1px solid var(--border);border-radius:12px;padding:16px 24px;text-align:center;}
+        .stat-num{font-family:var(--serif);font-size:2rem;font-weight:700;color:var(--green);}
+        .stat-lbl{font-size:.75rem;color:var(--text2);text-transform:uppercase;letter-spacing:1px;margin-top:4px;}
+        .container{max-width:1300px;margin:0 auto;padding:32px 40px;}
+        .toolbar{display:flex;align-items:center;justify-content:space-between;margin-bottom:24px;}
+        .toolbar h2{font-family:var(--serif);font-size:1.8rem;color:var(--green);}
+        .btn{display:inline-flex;align-items:center;gap:8px;padding:10px 20px;border-radius:10px;font-size:.85rem;font-weight:600;cursor:pointer;border:none;text-decoration:none;transition:.2s;}
+        .btn-primary{background:var(--green);color:#000;}
+        .btn-primary:hover{filter:brightness(1.1);transform:translateY(-1px);}
+        .btn-danger{background:var(--red);color:#fff;}
+        .btn-danger:hover{filter:brightness(1.1);}
+        .btn-info{background:var(--purple);color:#fff;}
+        .btn-info:hover{filter:brightness(1.1);}
+        .btn-sm{padding:6px 12px;font-size:.78rem;}
+        .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:20px;}
+        .card{background:var(--card);border:1px solid var(--border);border-radius:16px;padding:22px;transition:.3s;position:relative;}
+        .card:hover{border-color:var(--purple);transform:translateY(-4px);box-shadow:0 16px 40px rgba(0,0,0,.5);}
+        .card-title{font-weight:700;font-size:1.15rem;color:var(--green);margin-bottom:6px;}
+        .card-desc{font-size:.82rem;color:var(--text2);margin-bottom:14px;}
+        .card-body{display:flex;flex-direction:column;gap:7px;font-size:.83rem;color:var(--text2);}
+        .card-item span{font-size:.68rem;text-transform:uppercase;color:var(--purple);margin-right:6px;font-weight:600;}
+        .card-actions{display:flex;gap:8px;margin-top:16px;flex-wrap:wrap;}
+        .badge{display:inline-block;padding:3px 10px;border-radius:20px;font-size:.7rem;font-weight:700;text-transform:uppercase;}
+        .badge-activa{background:rgba(46,204,113,.15);color:var(--green);border:1px solid rgba(46,204,113,.3);}
+        .badge-completada{background:rgba(142,68,173,.15);color:var(--purple);border:1px solid rgba(142,68,173,.3);}
+        .badge-cancelada{background:rgba(231,76,60,.15);color:var(--red);border:1px solid rgba(231,76,60,.3);}
+        .progress-bar{height:6px;background:var(--border);border-radius:3px;overflow:hidden;margin-top:12px;}
+        .progress-fill{height:100%;background:var(--green);border-radius:3px;transition:.5s;}
+        .progress-fill.completada{background:var(--purple);}
+        .empty{text-align:center;padding:60px;color:var(--text2);}
+        .empty-icon{font-size:3rem;margin-bottom:16px;}
+        .alert{padding:12px 18px;border-radius:10px;margin-bottom:20px;font-size:.9rem;}
+        .alert-success{background:rgba(46,204,113,.1);border:1px solid rgba(46,204,113,.3);color:var(--green);}
+        .alert-error{background:rgba(231,76,60,.1);border:1px solid rgba(231,76,60,.3);color:var(--red);}
+        footer{border-top:1px solid var(--border);padding:20px 40px;display:flex;justify-content:space-between;align-items:center;font-size:.75rem;color:var(--text2);margin-top:40px;}
+    </style>
+</head>
+<body>
+<nav>
+    <a href="/metas" class="brand">SENA<span>AHORRO</span></a>
+    <div class="nav-links">
+        <a href="/metas" class="nav-link active">📊 Metas</a>
+        <a href="/categorias" class="nav-link">🏷️ Categorías</a>
+        <a href="/registro" class="nav-link">👤 Usuarios</a>
+        <a href="/metas/nueva" class="nav-link primary">+ Nueva Meta</a>
+    </div>
+</nav>
+
+<div class="hero">
+    <h1>Sistema de Gestión de <em>Metas de Ahorro</em></h1>
+    <p>Registra, sigue y completa tus objetivos financieros</p>
+    <div class="stats">
+        <div class="stat">
+            <div class="stat-num" th:text="${totalMetas}">0</div>
+            <div class="stat-lbl">Total Metas</div>
+        </div>
+        <div class="stat">
+            <div class="stat-num" style="color:var(--green)" th:text="${metasActivas}">0</div>
+            <div class="stat-lbl">Activas</div>
+        </div>
+        <div class="stat">
+            <div class="stat-num" style="color:var(--purple)" th:text="${metasCompletadas}">0</div>
+            <div class="stat-lbl">Completadas</div>
+        </div>
+    </div>
+</div>
+
+<div class="container">
+    <div th:if="${exito}" class="alert alert-success" th:text="${exito}"></div>
+    <div th:if="${error}" class="alert alert-error" th:text="${error}"></div>
+
+    <div class="toolbar">
+        <h2>Mis Metas</h2>
+        <a href="/metas/nueva" class="btn btn-primary">+ Crear Nueva Meta</a>
+    </div>
+
+    <div th:if="${#lists.isEmpty(metas)}" class="empty">
+        <div class="empty-icon">🎯</div>
+        <p>No hay metas registradas aún.</p>
+        <a href="/metas/nueva" class="btn btn-primary" style="margin-top:16px;">Crear primera meta</a>
+    </div>
+
+    <div class="grid" th:unless="${#lists.isEmpty(metas)}">
+        <div class="card" th:each="meta : ${metas}">
+            <div style="position:absolute;top:16px;right:16px;">
+                <span class="badge"
+                      th:classappend="${meta.estado == 'COMPLETADA'} ? 'badge-completada' : (${meta.estado == 'CANCELADA'} ? 'badge-cancelada' : 'badge-activa')"
+                      th:text="${meta.estado}">ACTIVA</span>
+            </div>
+            <div class="card-title" th:text="${meta.nombre}">Nombre</div>
+            <div class="card-desc" th:text="${meta.descripcion}"></div>
+            <div class="card-body">
+                <div class="card-item">
+                    <span>Objetivo</span>
+                    <span th:text="${'$' + #numbers.formatDecimal(meta.montoObjetivo, 1, 'COMMA', 0, 'POINT')}">$0</span>
+                </div>
+                <div class="card-item">
+                    <span>Ahorrado</span>
+                    <span th:text="${'$' + #numbers.formatDecimal(meta.montoAhorrado ?: 0, 1, 'COMMA', 0, 'POINT')}">$0</span>
+                </div>
+                <div class="card-item">
+                    <span>Categoría</span>
+                    <span th:text="${meta.categoria != null} ? ${meta.categoria.nombre} : '—'">—</span>
+                </div>
+                <div class="card-item">
+                    <span>Usuario</span>
+                    <span th:text="${meta.usuario != null} ? ${meta.usuario.primerNombre + ' ' + meta.usuario.primerApellido} : '—'">—</span>
+                </div>
+                <div class="card-item" th:if="${meta.fechaFin != null}">
+                    <span>Fecha límite</span>
+                    <span th:text="${meta.fechaFin}">—</span>
+                </div>
+            </div>
+            <div class="progress-bar">
+                <div class="progress-fill"
+                     th:classappend="${meta.estado == 'COMPLETADA'} ? 'completada'"
+                     th:style="'width:' + ${meta.montoObjetivo > 0 ? T(java.lang.Math).min((meta.montoAhorrado ?: 0) * 100.0 / meta.montoObjetivo, 100) : 0} + '%'">
+                </div>
+            </div>
+            <div class="card-actions">
+                <a th:href="@{/metas/{id}/abonos(id=${meta.id})}" class="btn btn-info btn-sm">💰 Abonar</a>
+                <a th:href="@{/metas/editar/{id}(id=${meta.id})}" class="btn btn-sm" style="background:var(--surface);border:1px solid var(--border);color:var(--text);text-decoration:none;">✏️ Editar</a>
+                <form th:action="@{/metas/eliminar/{id}(id=${meta.id})}" method="post" onsubmit="return confirm('¿Eliminar esta meta?')">
+                    <button type="submit" class="btn btn-danger btn-sm">🗑️ Eliminar</button>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+<footer>
+    <span>Sistema de Gestión de Metas de Ahorro — Spring Data JPA</span>
+    <span style="color:var(--purple);font-weight:700;">SPRINGPOO</span>
+</footer>
+</body>
+</html>

@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8"/>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+    <title>Categorías — Gestión</title>
+    <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@600;700&family=Jost:wght@300;400;500;600;800&display=swap" rel="stylesheet"/>
+    <style>
+        :root{--bg:#0a0910;--surface:#151221;--card:#1d192e;--border:#2f2a4a;--purple:#8e44ad;--purple-glow:rgba(142,68,173,.3);--green:#2ecc71;--green-glow:rgba(46,204,113,.2);--text:#f0f0f5;--text2:#a09abc;--red:#e74c3c;--sans:'Jost',sans-serif;--serif:'Cormorant Garamond',serif;}
+        *{box-sizing:border-box;margin:0;padding:0;}
+        body{background:var(--bg);color:var(--text);font-family:var(--sans);min-height:100vh;}
+        nav{border-bottom:1px solid var(--border);background:rgba(10,9,16,.95);backdrop-filter:blur(20px);padding:0 40px;display:flex;align-items:center;height:68px;gap:20px;position:sticky;top:0;z-index:100;}
+        .brand{font-family:var(--serif);font-size:1.7rem;font-weight:700;color:var(--green);text-decoration:none;}
+        .brand span{color:var(--purple);font-weight:300;}
+        .nav-links{display:flex;gap:8px;margin-left:auto;}
+        .nav-link{text-decoration:none;color:var(--text2);padding:8px 16px;border-radius:8px;font-size:.85rem;font-weight:500;border:1px solid transparent;transition:.2s;}
+        .nav-link:hover,.nav-link.active{background:var(--card);border-color:var(--border);color:var(--text);}
+        .container{max-width:900px;margin:0 auto;padding:40px;}
+        .page-title{font-family:var(--serif);font-size:2.2rem;margin-bottom:8px;}
+        .page-title em{color:var(--purple);font-style:normal;}
+        .page-sub{color:var(--text2);margin-bottom:32px;font-size:.9rem;}
+        .layout{display:grid;grid-template-columns:1fr 340px;gap:32px;}
+        .form-card{background:var(--card);border:1px solid var(--border);border-radius:20px;padding:28px;position:sticky;top:90px;}
+        .form-card h3{font-family:var(--serif);font-size:1.4rem;color:var(--purple);margin-bottom:20px;border-bottom:1px solid var(--border);padding-bottom:12px;}
+        .field{display:flex;flex-direction:column;gap:6px;margin-bottom:16px;}
+        .field label{font-size:.72rem;text-transform:uppercase;color:var(--text2);letter-spacing:1px;font-weight:600;}
+        .field input,.field textarea{background:var(--bg);border:1px solid var(--border);border-radius:10px;padding:12px 14px;color:var(--text);font-family:var(--sans);font-size:.9rem;outline:none;transition:.3s;}
+        .field input:focus,.field textarea:focus{border-color:var(--purple);box-shadow:0 0 12px var(--purple-glow);}
+        .field textarea{resize:vertical;min-height:70px;}
+        .field .error-msg{color:var(--red);font-size:.75rem;}
+        .field input.error{border-color:var(--red);}
+        .btn{display:inline-flex;align-items:center;gap:8px;padding:11px 22px;border-radius:10px;font-size:.85rem;font-weight:700;cursor:pointer;border:none;text-decoration:none;transition:.2s;text-transform:uppercase;letter-spacing:.5px;width:100%;justify-content:center;}
+        .btn-primary{background:var(--purple);color:#fff;}
+        .btn-primary:hover{filter:brightness(1.15);transform:translateY(-1px);}
+        .btn-danger{background:transparent;border:1px solid var(--red);color:var(--red);width:auto;padding:6px 12px;font-size:.75rem;}
+        .btn-danger:hover{background:var(--red);color:#fff;}
+        .table-card{background:var(--card);border:1px solid var(--border);border-radius:16px;overflow:hidden;}
+        table{width:100%;border-collapse:collapse;}
+        thead tr{background:rgba(142,68,173,.1);}
+        th{padding:14px 16px;text-align:left;font-size:.75rem;text-transform:uppercase;color:var(--purple);letter-spacing:1px;font-weight:700;}
+        td{padding:13px 16px;border-top:1px solid var(--border);font-size:.88rem;color:var(--text2);}
+        td:first-child{color:var(--text);font-weight:600;}
+        tbody tr:hover{background:rgba(255,255,255,.03);}
+        .empty-row td{text-align:center;color:var(--text2);padding:40px;}
+        .alert{padding:12px 18px;border-radius:10px;margin-bottom:20px;font-size:.9rem;}
+        .alert-success{background:rgba(46,204,113,.1);border:1px solid rgba(46,204,113,.3);color:var(--green);}
+        .alert-error{background:rgba(231,76,60,.1);border:1px solid rgba(231,76,60,.3);color:var(--red);}
+        footer{border-top:1px solid var(--border);padding:20px 40px;display:flex;justify-content:space-between;align-items:center;font-size:.75rem;color:var(--text2);margin-top:40px;}
+    </style>
+</head>
+<body>
+<nav>
+    <a href="/metas" class="brand">SENA<span>AHORRO</span></a>
+    <div class="nav-links">
+        <a href="/metas" class="nav-link">📊 Metas</a>
+        <a href="/categorias" class="nav-link active">🏷️ Categorías</a>
+        <a href="/registro" class="nav-link">👤 Usuarios</a>
+        <a href="/metas/nueva" class="nav-link" style="background:var(--green);color:#000;font-weight:700;">+ Nueva Meta</a>
+    </div>
+</nav>
+
+<div class="container">
+    <h1 class="page-title">Gestión de <em>Categorías</em></h1>
+    <p class="page-sub">Organiza tus metas de ahorro por categorías</p>
+
+    <div th:if="${exito}" class="alert alert-success" th:text="${exito}"></div>
+    <div th:if="${error}" class="alert alert-error" th:text="${error}"></div>
+
+    <div class="layout">
+        <!-- Lista de categorías -->
+        <div>
+            <div class="table-card">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>#</th>
+                            <th>Nombre</th>
+                            <th>Descripción</th>
+                            <th>Acciones</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr th:if="${#lists.isEmpty(categorias)}" class="empty-row">
+                            <td colspan="4">No hay categorías registradas aún</td>
+                        </tr>
+                        <tr th:each="cat : ${categorias}">
+                            <td th:text="${cat.id}">1</td>
+                            <td th:text="${cat.nombre}">Nombre</td>
+                            <td th:text="${cat.descripcion ?: '—'}">—</td>
+                            <td>
+                                <form th:action="@{/categorias/eliminar/{id}(id=${cat.id})}" method="post"
+                                      onsubmit="return confirm('¿Eliminar la categoría? Si tiene metas asociadas no se podrá eliminar.')">
+                                    <button type="submit" class="btn btn-danger">🗑️ Eliminar</button>
+                                </form>
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- Formulario crear categoría -->
+        <div>
+            <div class="form-card">
+                <h3>Nueva Categoría</h3>
+                <form th:action="@{/categorias/guardar}" th:object="${nuevaCategoria}" method="post">
+                    <div class="field">
+                        <label>Nombre *</label>
+                        <input type="text" th:field="*{nombre}"
+                               th:classappend="${#fields.hasErrors('nombre')} ? 'error'"
+                               placeholder="Ej. Viajes, Emergencias, Tecnología..."/>
+                        <span class="error-msg" th:if="${#fields.hasErrors('nombre')}" th:errors="*{nombre}"></span>
+                    </div>
+                    <div class="field">
+                        <label>Descripción</label>
+                        <textarea th:field="*{descripcion}" placeholder="Descripción opcional"></textarea>
+                    </div>
+                    <button type="submit" class="btn btn-primary">+ Crear Categoría</button>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+<footer>
+    <span>Sistema de Gestión de Metas de Ahorro</span>
+    <span style="color:var(--purple);font-weight:700;">SPRINGPOO</span>
+</footer>
+</body>
+</html>

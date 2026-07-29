@@ -1,5 +1,10 @@
 package com.sena.springpoo.models;
 
+import jakarta.persistence.*;
+import com.fasterxml.jackson.annotation.JsonIgnore;
+import java.util.List;
+import java.util.ArrayList;
+
 /**
  * Representa la entidad (modelo de dominio) de un Usuario o Aprendiz dentro de la plataforma SENA GDF.
  * <p>
@@ -9,8 +14,13 @@ package com.sena.springpoo.models;
  * para mapear las filas de la base de datos a objetos Java.
  * </p>
  */
+@Entity
+@Table(name = "usuarios")
 public class Usuario {
 
+    @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
+    @Column(name = "id_usuario")
     private Long id;
     private String primerNombre;
     private String segundoNombre;
@@ -20,8 +30,14 @@ public class Usuario {
     private String documento;
     private String celular;
     private String grupoFormacion;
+    @Column(name = "correo_electronico")
     private String correoElectronico;
+    
     private String contrasena;
+
+    @JsonIgnore
+    @OneToMany(mappedBy = "usuario", cascade = CascadeType.ALL, orphanRemoval = true)
+    private List<MetaAhorro> metas = new ArrayList<>();
 
     /**
      * Constructor por defecto, requerido por herramientas de persistencia y serialización JSON.
@@ -61,4 +77,7 @@ public class Usuario {
 
     public String getContrasena() { return contrasena; }
     public void setContrasena(String contrasena) { this.contrasena = contrasena; }
+
+    public List<MetaAhorro> getMetas() { return metas; }
+    public void setMetas(List<MetaAhorro> metas) { this.metas = metas; }
 }

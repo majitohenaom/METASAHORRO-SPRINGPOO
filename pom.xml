@@ -75,6 +75,18 @@
 			<artifactId>spring-boot-starter-jdbc</artifactId>
 		</dependency>
 
+		<!-- Starter de JPA: Provee soporte para persistencia con Hibernate y Spring Data JPA -->
+		<dependency>
+			<groupId>org.springframework.boot</groupId>
+			<artifactId>spring-boot-starter-data-jpa</artifactId>
+		</dependency>
+
+		<!-- Starter de Validation: Provee soporte para validaciones con Hibernate Validator (JSR-380) -->
+		<dependency>
+			<groupId>org.springframework.boot</groupId>
+			<artifactId>spring-boot-starter-validation</artifactId>
+		</dependency>
+
 		<!-- Log4j2: Framework avanzado de registro de eventos configurado mediante log4j2.xml
 		     para auditoría CRUD e historial de errores. -->
 		<dependency>
