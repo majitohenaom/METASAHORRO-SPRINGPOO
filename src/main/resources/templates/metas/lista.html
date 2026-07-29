@@ -138,7 +138,7 @@
             <div class="progress-bar">
                 <div class="progress-fill"
                      th:classappend="${meta.estado == 'COMPLETADA'} ? 'completada'"
-                     th:style="'width:' + ${meta.montoObjetivo > 0 ? T(java.lang.Math).min((meta.montoAhorrado ?: 0) * 100.0 / meta.montoObjetivo, 100) : 0} + '%'">
+                     th:style="'width:' + ${meta.montoObjetivo > 0 ? T(java.lang.Math).min((meta.montoAhorrado ?: 0) * 100.0 / meta.montoObjetivo, 100.0) : 0} + '%'">
                 </div>
             </div>
             <div class="card-actions">

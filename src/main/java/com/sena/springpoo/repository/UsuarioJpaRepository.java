@@ -18,6 +18,6 @@ public interface UsuarioJpaRepository extends JpaRepository<Usuario, Long> {
     @Query("SELECT COUNT(DISTINCT u.grupoFormacion) FROM Usuario u WHERE u.grupoFormacion IS NOT NULL AND u.grupoFormacion <> ''")
     int countDistinctGroups();
 
-    @Query("SELECT u FROM Usuario u WHERE LOWER(CONCAT(u.primerNombre, ' ', COALESCE(u.segundoNombre, ''), ' ', u.primerApellido, ' ', COALESCE(u.segundoApellido, ''))) LIKE LOWER(CONCAT('%', :search, '%')) OR CAST(u.id AS string) = :search")
+    @Query("SELECT u FROM Usuario u WHERE LOWER(CONCAT(u.primerNombre, ' ', COALESCE(u.segundoNombre, ''), ' ', u.primerApellido, ' ', COALESCE(u.segundoApellido, ''))) LIKE LOWER(CONCAT('%', :search, '%')) OR str(u.id) = :search")
     Page<Usuario> findBySearchTerm(@Param("search") String search, Pageable pageable);
 }

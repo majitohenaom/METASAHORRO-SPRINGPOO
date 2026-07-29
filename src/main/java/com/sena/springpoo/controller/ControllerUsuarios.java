@@ -131,6 +131,15 @@ public class ControllerUsuarios {
         }
     }
 
+    // ─── REST: obtener imagen para dashboard ──────────────────────────────────
+    @ResponseBody
+    @GetMapping("/usuarios/imagen")
+    public ResponseEntity<Map<String, String>> obtenerImagen() {
+        Map<String, String> res = new HashMap<>();
+        res.put("imagenUrl", "https://images.unsplash.com/photo-1522071820081-009f0129c71c?w=800&q=80");
+        return ResponseEntity.ok(res);
+    }
+
     // ─── REST: guardar usuario ────────────────────────────────────────────────
     @ResponseBody
     @PostMapping("/usuarios/guardar")
